@@ -1,58 +1,48 @@
 # トラブルシューティング
 
-対象：MyCATTLES Windows版 v0.2.1／Chrome拡張機能 v1.0.0
+対象はMyCATTLES Windows版 v0.2.3／MyCATTLES Bridge v1.1.0です。初回導入は [Installation](Installation) を参照してください。
 
 ## Chrome拡張機能が表示されない
 
-- Chromeで `chrome://extensions/` を開き、デベロッパーモードが有効か確認してください。
-- ZIPを直接指定せず、展開したフォルダーを読み込んでください。
-- 選択したフォルダーに `manifest.json` があるか確認してください。
+- **ウェブストア版**。 `chrome://extensions/` を開き、MyCATTLES Bridgeがインストールされ、有効になっているか確認します。未導入の場合は [Chromeウェブストア](https://chromewebstore.google.com/detail/mycattles-bridge/iomnjcehdaoifhnmjdbljikfdndccfja?hl=ja) から追加します。
+- **ZIPから手動導入した場合**。デベロッパーモードと、読み込んだ展開先フォルダーを確認します。指定するのは `manifest.json` があるフォルダーです。
 
-## Chrome拡張機能からWindowsアプリへ接続できない
+## Windowsアプリへ接続できない
 
-1. MyCATTLESアプリが起動しているか確認します。
-2. `chrome://extensions/` でMyCATTLESの拡張機能ID（32文字）を確認します。
-3. PowerShellで次を実行してIDを登録します。
-
-```powershell
-& "$env:LOCALAPPDATA\Programs\MyCATTLES\host
-egister_github_extension.ps1" -ExtensionId "ここに32文字の拡張機能IDを入力"
-```
-
-4. Chromeを再起動して再度接続します。
-
-スクリプトが存在しない場合、Windowsアプリのインストールが正常に完了しているか確認してください。手順は [[Installation]] を参照してください。
+1. MyCATTLESを起動し、ChromeでBridgeが有効か確認します。
+2. ChromeとMyCATTLESを再起動し、Bridgeの接続状態を確認します。
+3. ZIPから手動導入した場合は、現在の拡張機能IDが登録済みのIDと一致するか確認します。IDを登録し直す手順は [Installation](Installation) にあります。登録用スクリプトが見つからない場合は、Windowsアプリのインストール状況を確認します。
 
 ## フォームの一部項目が入力されない
 
-- サイト側のフォーム構造、選択肢、iframe、独自UIなどにより対応できない場合があります。
-- アプリ側で対象サービス・アカウントと入力候補を確認してください。
-- 非対応項目は手動で入力し、**送信前に必ず内容を確認してください。**
+対象サービス・アカウントと入力候補を確認します。サイトのフォーム構造、選択肢、iframe、独自UIなどで反映できない項目は手動で入力し、送信前に内容を確認してください。
+
+## TOTP設定が取り込めない
+
+| 状況 | 確認すること |
+| --- | --- |
+| QR検出が0件 | アクティブなタブに二段階認証の設定用QRコードを表示し、「フォームを解析」を実行します。フォーム0件でも、TOTP QRが検出される場合があります。サイトの構造やQR形式によって検出できない場合は、WindowsアプリのQR読み取りや手動登録を確認してください。 |
+| QRは検出されたがアプリに届かない | Windowsアプリとの接続を確認し、「入力済み情報を取り込む」を実行して、機密情報の取得と転送を許可します。 |
+| アプリに届いたが登録済み項目に出ない | Windowsアプリで受信内容と対象サービス・アカウントを確認し、保存します。生成候補に保存した場合は、登録済み情報への確定操作を確認します。 |
 
 ## Windowsで発行元の警告が表示される
 
-v0.2.1のインストーラーは自己署名証明書を使用しています。SmartScreenなどで警告される場合があります。配布元とハッシュ値を確認し、不明なファイルは実行しないでください。
+GitHub Releasesの配布元を確認し、[Installation](Installation) の手順に沿って、インストーラーのSHA256を対象リリースの `SHA256SUMS.txt` と照合します。配布元や整合性を確認できない場合は実行を控えてください。
 
-```powershell
-Get-FileHash '.\MyCATTLES-Setup-0.2.1-win-x64.exe' -Algorithm SHA256
-```
+## 再インストール時に「ファイル使用中」と表示される
 
-期待値：`b954fdfe0d73f97479ccc648d15665d4af43c54cb314b7a502377f99b8eeb622`
-
-## 再インストール時にファイル使用中の警告が出る
-
-ChromeがNative Messaging Hostを使用している可能性があります。ChromeとMyCATTLESを終了してから再試行してください。v0.2.1ではHost停止処理を含むインストーラーのインストール・アンインストール試験が成功していますが、すべての環境での動作を保証するものではありません。
+ChromeがNative Messaging Hostを使用している可能性があります。ChromeとMyCATTLESを終了してから再試行してください。
 
 ## 生成候補が登録済み情報として表示されない
 
-生成候補と登録済み情報は別管理です。候補の保存だけでは、Webサイト側での登録やアプリ側の登録確認は完了しません。
+生成候補と登録済み情報は別管理です。候補を保存した後、Webサイト側での登録状況とアプリ側での登録確認をそれぞれ確認してください。
 
-## データ出力後のJSONやCSVが心配
+## 出力したJSONやCSVの扱い
 
-緊急JSONやブラウザの認証情報CSVは平文の秘密情報を含む場合があります。共有・クラウド同期・保管場所に注意し、不要になったファイルの安全な削除を検討してください。
+緊急JSONやブラウザの認証情報CSVには平文の機密情報が含まれる場合があります。意図しない共有やクラウド同期を避け、利用後は保管先を確認してください。
 
 ## 解決しない場合
 
-[GitHub Issues](https://github.com/tillshift/MyCATLLES-Releases/issues) に、アプリ・拡張機能のバージョン、再現手順、期待した動作、実際の結果を記載してください。**パスワード、認証コード、氏名、住所などの秘密情報は投稿しないでください。**
+[GitHub Issues](https://github.com/tillshift/MyCATTLES-Releases/issues) に、Windowsアプリと拡張機能のバージョン、拡張機能の導入方法、再現手順、期待した動作、実際の結果を記載してください。パスワード、TOTP設定用QRコード、共有秘密鍵、認証コード、氏名、住所などは投稿しないでください。
 
-関連：[[Home]]／[[Installation]]／[[User-Guide]]
+関連：[Home](Home) ／ [Installation](Installation) ／ [User Guide](User-Guide)
